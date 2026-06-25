@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Participants: anyone can create and read; only auth can update/delete
+    match /participants/{participantId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if request.auth != null;
+    }
+
+    // Teams: anyone can read; only auth can write
+    match /teams/{teamId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Activities: anyone can read; only auth can write
+    match /activities/{activityId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Attendance: anyone can read; only auth can write
+    // (attendance is written via server transaction, but we allow reads for profile pages)
+    match /attendance/{attendanceId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Challenges: anyone can read; only auth can write
+    match /challenges/{challengeId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}

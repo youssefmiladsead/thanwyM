@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-slate-900 text-slate-100 font-body antialiased;
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3 {
+    @apply font-display;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-slate-800;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-600 rounded-full;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-sky-500 hover:bg-sky-400 text-white font-semibold px-5 py-3 rounded-xl
+           transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:pointer-events-none
+           flex items-center justify-center gap-2 shadow-lg shadow-sky-500/20;
+  }
+
+  .btn-secondary {
+    @apply bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold px-5 py-3 rounded-xl
+           transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:pointer-events-none
+           flex items-center justify-center gap-2;
+  }
+
+  .btn-danger {
+    @apply bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30
+           font-semibold px-5 py-3 rounded-xl transition-all duration-200 active:scale-95
+           flex items-center justify-center gap-2;
+  }
+
+  .card {
+    @apply bg-slate-800 border border-slate-700/50 rounded-2xl p-5 shadow-xl;
+  }
+
+  .input {
+    @apply bg-slate-700/50 border border-slate-600 text-slate-100 rounded-xl px-4 py-3 w-full
+           focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent
+           placeholder-slate-400 transition-all duration-200;
+  }
+
+  .label {
+    @apply text-sm font-medium text-slate-300 mb-1.5 block;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold;
+  }
+
+  .page-container {
+    @apply max-w-md mx-auto px-4 pb-24 pt-6 min-h-screen;
+  }
+
+  .admin-page {
+    @apply max-w-2xl mx-auto px-4 pb-24 pt-6 min-h-screen;
+  }
+
+  .section-title {
+    @apply text-lg font-display font-bold text-slate-100 mb-4;
+  }
+
+  .rank-badge {
+    @apply w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold;
+  }
+}
+
+/* QR Scanner overrides */
+#qr-reader {
+  border: none !important;
+  background: transparent !important;
+  width: 100% !important;
+}
+#qr-reader__scan_region {
+  background: transparent !important;
+}
+#qr-reader__dashboard {
+  background: transparent !important;
+  padding: 8px 0 0 !important;
+}
+#qr-reader__dashboard_section_csr button {
+  background: #0ea5e9 !important;
+  color: white !important;
+  border: none !important;
+  padding: 8px 16px !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+#qr-reader__dashboard_section_swaplink {
+  color: #94a3b8 !important;
+}
+#qr-reader video {
+  border-radius: 16px !important;
+}
