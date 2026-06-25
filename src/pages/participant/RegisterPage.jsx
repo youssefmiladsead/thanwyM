@@ -47,7 +47,7 @@ export default function RegisterPage() {
         <div className="w-16 h-16 bg-gradient-to-br from-sky-400 to-sky-600 rounded-2xl mx-auto flex items-center justify-center text-3xl shadow-2xl shadow-sky-500/30 mb-4">
           ✝
         </div>
-        <h1 className="text-2xl font-display font-bold text-slate-100">Church Conference</h1>
+        <h1 className="text-2xl font-display font-bold text-slate-100">مؤتمر 2026</h1>
         <p className="text-slate-400 text-sm mt-1">Register to join the experience</p>
       </header>
 
