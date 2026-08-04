@@ -1,6 +1,7 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { signOut } from 'firebase/auth'
 import { auth } from '../../lib/firebase'
+import { useChurch } from '../../context/ChurchContext'
 
 const navItems = [
   { path: '/admin', label: 'Home', icon: '⊞' },
@@ -13,21 +14,46 @@ const navItems = [
 
 export default function AdminNav() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { church, clearChurch } = useChurch()
+
+  function handleChangeChurch() {
+    clearChurch()
+    navigate('/admin/select-church')
+  }
 
   return (
     <>
       {/* Top header */}
-      <header className="sticky top-0 z-40 bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-40 bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-4 py-3 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 bg-sky-500 rounded-lg flex items-center justify-center text-white text-sm font-bold">✝</div>
-          <span className="font-display font-bold text-slate-100">Admin Panel</span>
+          <div>
+            <p className="font-display font-bold text-slate-100">Admin Panel</p>
+            {church ? (
+              <div className="text-xs text-slate-400">
+                {church.name} · {church.churchId}
+              </div>
+            ) : null}
+          </div>
         </div>
-        <button
-          onClick={() => signOut(auth)}
-          className="text-xs text-slate-400 hover:text-slate-200 transition-colors px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"
-        >
-          Sign out
-        </button>
+
+        <div className="flex items-center gap-2">
+          {church ? (
+            <button
+              onClick={handleChangeChurch}
+              className="text-xs text-slate-400 hover:text-slate-200 transition-colors px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"
+            >
+              Change Church
+            </button>
+          ) : null}
+          <button
+            onClick={() => signOut(auth)}
+            className="text-xs text-slate-400 hover:text-slate-200 transition-colors px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"
+          >
+            Sign out
+          </button>
+        </div>
       </header>
 
       {/* Bottom nav */}

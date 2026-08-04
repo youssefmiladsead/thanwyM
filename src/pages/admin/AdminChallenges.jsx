@@ -4,6 +4,7 @@ import Modal from '../../components/shared/Modal'
 import { useToast } from '../../components/shared/Toast'
 import Spinner from '../../components/shared/Spinner'
 import TeamBadge from '../../components/shared/TeamBadge'
+import { useChurch } from '../../context/ChurchContext'
 import { subscribeChallenges, createChallenge, deleteChallenge, getTeams } from '../../lib/db'
 
 export default function AdminChallenges() {
@@ -19,17 +20,20 @@ export default function AdminChallenges() {
   const [teamId, setTeamId] = useState('')
   const [points, setPoints] = useState('')
 
+  const { church } = useChurch()
+
   useEffect(() => {
+    if (!church?.churchId) return
     const unsub = subscribeChallenges((data) => {
       setChallenges(data)
       setLoading(false)
-    })
-    getTeams().then((t) => {
+    }, church.churchId)
+    getTeams(church.churchId).then((t) => {
       setTeams(t)
       if (t.length > 0) setTeamId(t[0].id)
     })
     return unsub
-  }, [])
+  }, [church])
 
   function openCreate() {
     setName('')
@@ -43,7 +47,7 @@ export default function AdminChallenges() {
     if (!teamId) { show('Select a team first.', 'warning'); return }
     setSaving(true)
     try {
-      await createChallenge({ name, teamId, points })
+      await createChallenge({ name, teamId, points, churchId: church.churchId })
       show('Challenge awarded! Team and all members received points.', 'success')
       setCreateOpen(false)
     } catch (err) {
@@ -56,7 +60,7 @@ export default function AdminChallenges() {
   async function handleDelete(id) {
     if (!confirm('Remove this challenge record?')) return
     try {
-      await deleteChallenge(id)
+      await deleteChallenge(id, church.churchId)
       show('Challenge removed.', 'info')
     } catch { show('Failed to remove.', 'error') }
   }

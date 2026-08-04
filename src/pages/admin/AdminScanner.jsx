@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { Html5Qrcode } from 'html5-qrcode'
 import AdminNav from '../../components/admin/AdminNav'
 import Spinner from '../../components/shared/Spinner'
+import { useChurch } from '../../context/ChurchContext'
 import { recordAttendance, getAttendanceForActivity } from '../../lib/db'
 import { db } from '../../lib/firebase'
 import { doc, getDoc } from 'firebase/firestore'
@@ -56,20 +57,28 @@ export default function AdminScanner() {
   const html5QrRef = useRef(null)
   const lastScanRef = useRef('')
 
+  const { church } = useChurch()
+
   useEffect(() => {
+    if (!church?.churchId) return
     async function load() {
       const snap = await getDoc(doc(db, 'activities', activityId))
       if (!snap.exists()) { navigate('/admin/activities'); return }
-      setActivity({ id: snap.id, ...snap.data() })
+      const activityData = snap.data()
+      if (activityData.churchId !== church.churchId) {
+        navigate('/admin/activities');
+        return
+      }
+      setActivity({ id: snap.id, ...activityData })
 
-      const att = await getAttendanceForActivity(activityId)
+      const att = await getAttendanceForActivity(activityId, church.churchId)
       setRecentAttendance(att.slice(0, 10))
     }
     load()
-  }, [activityId, navigate])
+  }, [activityId, navigate, church])
 
 useEffect(() => {
-  if (!scanning) return
+  if (!scanning || !church?.churchId) return
 
   let isMounted = true
 
@@ -110,13 +119,14 @@ useEffect(() => {
           try {
             const result = await recordAttendance(
               activityId,
-              decodedText.trim()
+              decodedText.trim(),
+              church.churchId
             )
 
             setScanResult(result)
 
             if (!result.alreadyAttended) {
-              const att = await getAttendanceForActivity(activityId)
+              const att = await getAttendanceForActivity(activityId, church.churchId)
               setRecentAttendance(att.slice(0, 10))
             }
           } catch (err) {

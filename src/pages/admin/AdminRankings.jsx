@@ -3,6 +3,7 @@ import AdminNav from '../../components/admin/AdminNav'
 import TeamBadge from '../../components/shared/TeamBadge'
 import Spinner from '../../components/shared/Spinner'
 import { subscribeParticipants, subscribeTeams } from '../../lib/db'
+import { useChurch } from '../../context/ChurchContext'
 
 function RankMedal({ rank }) {
   if (rank === 1) return <span className="text-2xl">🥇</span>
@@ -22,16 +23,19 @@ export default function AdminRankings() {
   const [tab, setTab] = useState('participants')
   const [loading, setLoading] = useState(true)
 
+  const { church } = useChurch()
+
   useEffect(() => {
-    const unsub1 = subscribeParticipants((data) => { setParticipants(data); setLoading(false) })
+    if (!church?.churchId) return
+    const unsub1 = subscribeParticipants((data) => { setParticipants(data); setLoading(false) }, church.churchId)
     const unsub2 = subscribeTeams((data) => {
       setTeams(data)
       const map = {}
       data.forEach((t) => { map[t.id] = t })
       setTeamsMap(map)
-    })
+    }, church.churchId)
     return () => { unsub1(); unsub2() }
-  }, [])
+  }, [church])
 
   return (
     <div className="min-h-screen bg-slate-900">

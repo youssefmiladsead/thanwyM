@@ -5,6 +5,7 @@ import { useToast } from '../../components/shared/Toast'
 import Spinner from '../../components/shared/Spinner'
 import TeamBadge, { getTeamStyle } from '../../components/shared/TeamBadge'
 import { subscribeTeams, createTeam, updateTeam, deleteTeam, subscribeParticipants } from '../../lib/db'
+import { useChurch } from '../../context/ChurchContext'
 
 const COLORS = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink', 'cyan']
 
@@ -61,22 +62,25 @@ export default function AdminTeams() {
   const [expandedTeam, setExpandedTeam] = useState(null)
   const { show, ToastContainer } = useToast()
 
+  const { church } = useChurch()
+
   useEffect(() => {
-    const unsub1 = subscribeTeams((data) => { setTeams(data); setLoading(false) })
-    const unsub2 = subscribeParticipants(setParticipants)
+    if (!church?.churchId) return
+    const unsub1 = subscribeTeams((data) => { setTeams(data); setLoading(false) }, church.churchId)
+    const unsub2 = subscribeParticipants(setParticipants, church.churchId)
     return () => { unsub1(); unsub2() }
-  }, [])
+  }, [church])
 
   async function handleCreate(data) {
     setSaving(true)
-    try { await createTeam(data); show('Team created!', 'success'); setCreateOpen(false) }
+    try { await createTeam({ ...data, churchId: church.churchId }); show('Team created!', 'success'); setCreateOpen(false) }
     catch { show('Failed to create.', 'error') }
     finally { setSaving(false) }
   }
 
   async function handleEdit(data) {
     setSaving(true)
-    try { await updateTeam(editTarget.id, data); show('Team updated!', 'success'); setEditTarget(null) }
+    try { await updateTeam(editTarget.id, data, church.churchId); show('Team updated!', 'success'); setEditTarget(null) }
     catch { show('Failed to update.', 'error') }
     finally { setSaving(false) }
   }
@@ -85,7 +89,7 @@ export default function AdminTeams() {
     const members = participants.filter((p) => p.teamId === id)
     if (members.length > 0) { show('Remove all members before deleting this team.', 'warning'); return }
     if (!confirm('Delete this team?')) return
-    try { await deleteTeam(id); show('Team deleted.', 'info') }
+    try { await deleteTeam(id, church.churchId); show('Team deleted.', 'info') }
     catch { show('Failed to delete.', 'error') }
   }
 

@@ -4,6 +4,7 @@ import AdminNav from '../../components/admin/AdminNav'
 import TeamBadge from '../../components/shared/TeamBadge'
 import Spinner from '../../components/shared/Spinner'
 import { subscribeParticipants, subscribeTeams } from '../../lib/db'
+import { useChurch } from '../../context/ChurchContext'
 
 export default function AdminParticipants() {
   const [participants, setParticipants] = useState([])
@@ -11,18 +12,21 @@ export default function AdminParticipants() {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
 
+  const { church } = useChurch()
+
   useEffect(() => {
+    if (!church?.churchId) return
     const unsub1 = subscribeParticipants((data) => {
       setParticipants(data)
       setLoading(false)
-    })
+    }, church.churchId)
     const unsub2 = subscribeTeams((teams) => {
       const map = {}
       teams.forEach((t) => { map[t.id] = t })
       setTeamsMap(map)
-    })
+    }, church.churchId)
     return () => { unsub1(); unsub2() }
-  }, [])
+  }, [church])
 
   const filtered = participants.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase()) ||

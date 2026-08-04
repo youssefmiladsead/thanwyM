@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { subscribeParticipants, subscribeTeams } from '../../lib/db'
+import { useChurch } from '../../context/ChurchContext'
 import TeamBadge from '../../components/shared/TeamBadge'
 import ParticipantNav from '../../components/participant/ParticipantNav'
 import Spinner from '../../components/shared/Spinner'
@@ -23,19 +24,22 @@ export default function LeaderboardPage() {
   const [loading, setLoading] = useState(true)
   const savedId = localStorage.getItem('participantId')
 
+  const { church } = useChurch()
+
   useEffect(() => {
+    if (!church?.churchId) return
     const unsub1 = subscribeParticipants((data) => {
       setParticipants(data)
       setLoading(false)
-    })
+    }, church.churchId)
     const unsub2 = subscribeTeams((data) => {
       setTeams(data)
       const map = {}
       data.forEach((t) => { map[t.id] = t })
       setTeamsMap(map)
-    })
+    }, church.churchId)
     return () => { unsub1(); unsub2() }
-  }, [])
+  }, [church])
 
   const participantId = savedId
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
 import { getParticipantById, getAllParticipants, getAttendanceForParticipant, getTeamById } from '../../lib/db'
 import { subscribeParticipants } from '../../lib/db'
+import { useChurch } from '../../context/ChurchContext'
 import QRCodeDisplay from '../../components/shared/QRCodeDisplay'
 import TeamBadge, { getTeamStyle } from '../../components/shared/TeamBadge'
 import ParticipantNav from '../../components/participant/ParticipantNav'
@@ -26,19 +27,22 @@ export default function ProfilePage() {
     localStorage.setItem('participantId', participantId)
   }, [participantId])
 
+  const { church } = useChurch()
+
   useEffect(() => {
     let unsub
     async function init() {
-      const p = await getParticipantById(participantId)
+      if (!church?.churchId) return
+      const p = await getParticipantById(participantId, church.churchId)
       if (!p) { setLoading(false); return }
       setParticipant(p)
 
       if (p.teamId) {
-        const t = await getTeamById(p.teamId)
+        const t = await getTeamById(p.teamId, church.churchId)
         setTeam(t)
       }
 
-      const att = await getAttendanceForParticipant(participantId)
+      const att = await getAttendanceForParticipant(participantId, church.churchId)
       setAttendance(att)
 
       // Subscribe to live rank updates
@@ -47,13 +51,13 @@ export default function ProfilePage() {
         setRank(idx + 1)
         const updated = all.find((x) => x.id === participantId)
         if (updated) setParticipant(updated)
-      })
+      }, church.churchId)
 
       setLoading(false)
     }
     init()
     return () => unsub?.()
-  }, [participantId])
+  }, [participantId, church])
 
   if (loading) return (
     <div className="flex items-center justify-center min-h-screen">

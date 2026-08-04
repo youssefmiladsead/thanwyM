@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AdminNav from '../../components/admin/AdminNav'
 import { getAllParticipants, getTeams, getActivities, getChallenges } from '../../lib/db'
+import { useChurch } from '../../context/ChurchContext'
 import Spinner from '../../components/shared/Spinner'
 
 function StatCard({ label, value, icon, color }) {
@@ -37,20 +38,22 @@ function QuickLink({ to, icon, label, sub }) {
 export default function AdminDashboard() {
   const [stats, setStats] = useState({ participants: 0, teams: 0, activities: 0, challenges: 0 })
   const [loading, setLoading] = useState(true)
+  const { church } = useChurch()
 
   useEffect(() => {
     async function load() {
+      const churchId = church?.churchId
       const [p, t, a, c] = await Promise.all([
-        getAllParticipants(),
-        getTeams(),
-        getActivities(),
-        getChallenges(),
+        getAllParticipants(churchId),
+        getTeams(churchId),
+        getActivities(churchId),
+        getChallenges(churchId),
       ])
       setStats({ participants: p.length, teams: t.length, activities: a.length, challenges: c.length })
       setLoading(false)
     }
-    load()
-  }, [])
+    if (church?.churchId) load()
+  }, [church])
 
   return (
     <div className="min-h-screen bg-slate-900">

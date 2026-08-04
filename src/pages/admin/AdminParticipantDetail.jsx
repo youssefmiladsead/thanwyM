@@ -5,6 +5,7 @@ import QRCodeDisplay from '../../components/shared/QRCodeDisplay'
 import TeamBadge from '../../components/shared/TeamBadge'
 import Spinner from '../../components/shared/Spinner'
 import { useToast } from '../../components/shared/Toast'
+import { useChurch } from '../../context/ChurchContext'
 import { getParticipantById, getAttendanceForParticipant, getTeams, assignTeam, getAllParticipants } from '../../lib/db'
 
 export default function AdminParticipantDetail() {
@@ -18,13 +19,16 @@ export default function AdminParticipantDetail() {
   const [teamLoading, setTeamLoading] = useState(false)
   const { show, ToastContainer } = useToast()
 
+  const { church } = useChurch()
+
   useEffect(() => {
+    if (!church?.churchId) return
     async function load() {
       const [p, att, allP, allT] = await Promise.all([
-        getParticipantById(participantId),
-        getAttendanceForParticipant(participantId),
-        getAllParticipants(),
-        getTeams(),
+        getParticipantById(participantId, church.churchId),
+        getAttendanceForParticipant(participantId, church.churchId),
+        getAllParticipants(church.churchId),
+        getTeams(church.churchId),
       ])
       if (!p) { navigate('/admin/participants'); return }
       setParticipant(p)
@@ -35,13 +39,13 @@ export default function AdminParticipantDetail() {
       setLoading(false)
     }
     load()
-  }, [participantId, navigate])
+  }, [participantId, navigate, church])
 
   async function handleAssignTeam(e) {
     const newTeamId = e.target.value || null
     setTeamLoading(true)
     try {
-      await assignTeam(participantId, newTeamId)
+      await assignTeam(participantId, newTeamId, church.churchId)
       setParticipant((p) => ({ ...p, teamId: newTeamId }))
       show('Team updated!', 'success')
     } catch { show('Failed to update team.', 'error') }

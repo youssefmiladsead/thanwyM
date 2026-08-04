@@ -4,6 +4,7 @@ import AdminNav from '../../components/admin/AdminNav'
 import Modal from '../../components/shared/Modal'
 import { useToast } from '../../components/shared/Toast'
 import Spinner from '../../components/shared/Spinner'
+import { useChurch } from '../../context/ChurchContext'
 import { subscribeActivities, createActivity, updateActivity, deleteActivity } from '../../lib/db'
 
 const DAYS = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7']
@@ -50,18 +51,21 @@ export default function AdminActivities() {
   const [editTarget, setEditTarget] = useState(null)
   const { show, ToastContainer } = useToast()
 
+  const { church } = useChurch()
+
   useEffect(() => {
+    if (!church?.churchId) return
     const unsub = subscribeActivities((data) => {
       setActivities(data)
       setLoading(false)
-    })
+    }, church.churchId)
     return unsub
-  }, [])
+  }, [church])
 
   async function handleCreate(data) {
     setSaving(true)
     try {
-      await createActivity(data)
+      await createActivity({ ...data, churchId: church.churchId })
       show('Activity created!', 'success')
       setCreateOpen(false)
     } catch { show('Failed to create.', 'error') }
@@ -71,7 +75,7 @@ export default function AdminActivities() {
   async function handleEdit(data) {
     setSaving(true)
     try {
-      await updateActivity(editTarget.id, data)
+      await updateActivity(editTarget.id, data, church.churchId)
       show('Activity updated!', 'success')
       setEditTarget(null)
     } catch { show('Failed to update.', 'error') }
@@ -81,7 +85,7 @@ export default function AdminActivities() {
   async function handleDelete(id) {
     if (!confirm('Delete this activity?')) return
     try {
-      await deleteActivity(id)
+      await deleteActivity(id, church.churchId)
       show('Activity deleted.', 'info')
     } catch { show('Failed to delete.', 'error') }
   }
