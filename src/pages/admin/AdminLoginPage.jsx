@@ -3,6 +3,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth'
 import { auth } from '../../lib/firebase'
 import { useNavigate, Navigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { useChurch } from '../../context/ChurchContext'
 import Spinner from '../../components/shared/Spinner'
 
 export default function AdminLoginPage() {
@@ -12,7 +13,9 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { church } = useChurch()
 
+  if (!church) return <Navigate to="/admin/select-church" replace />
   if (user) return <Navigate to="/admin" replace />
 
   async function handleLogin(e) {

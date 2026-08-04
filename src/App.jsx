@@ -28,8 +28,8 @@ function ProtectedAdminRoute({ children }) {
   const location = useLocation()
 
   if (loading) return <div className="flex items-center justify-center min-h-screen"><Spinner /></div>
-  if (!user) return <Navigate to="/admin/login" replace />
   if (!church && location.pathname !== '/admin/select-church') return <Navigate to="/admin/select-church" replace />
+  if (!user) return <Navigate to="/admin/login" replace />
   return children
 }
 
@@ -43,7 +43,7 @@ export default function App() {
 
       {/* Admin routes */}
       <Route path="/admin/login" element={<AdminLoginPage />} />
-      <Route path="/admin/select-church" element={<ProtectedAdminRoute><AdminChurchSelection /></ProtectedAdminRoute>} />
+      <Route path="/admin/select-church" element={<AdminChurchSelection />} />
       <Route path="/admin" element={<ProtectedAdminRoute><AdminDashboard /></ProtectedAdminRoute>} />
       <Route path="/admin/activities" element={<ProtectedAdminRoute><AdminActivities /></ProtectedAdminRoute>} />
       <Route path="/admin/scanner/:activityId" element={<ProtectedAdminRoute><AdminScanner /></ProtectedAdminRoute>} />
